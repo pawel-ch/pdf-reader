@@ -111,6 +111,9 @@ class MainWindow(QMainWindow):
         # Toggle zoom mode with 'z' key
         elif event.key() == Qt.Key_Z:
             self.pdf_viewer.toggle_zoom_mode()
+        # Exit application with 'q' key
+        elif event.key() == Qt.Key_Q:
+            self.close()
         else:
             super().keyPressEvent(event)
 
