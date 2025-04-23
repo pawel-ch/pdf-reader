@@ -129,18 +129,17 @@ class PDFViewer(QGraphicsView):
             # Store page size
             page_width = page.rect.width
             page_height = page.rect.height
-            self.page_sizes.append((page_width, page_height))
+            # Account for the 2x scaling in render_page
+            scaled_width = page_width * 2
+            scaled_height = page_height * 2
+            self.page_sizes.append((scaled_width, scaled_height))
 
-            total_height += page_height
-
-            # Add a small gap between pages (optional)
-            if page_num < self.total_pages - 1:
-                total_height += 10
+            total_height += scaled_height
 
         # Set scene rect to contain all pages
         # Use the width of the first page as reference
         first_page_width = self.page_sizes[0][0] if self.page_sizes else 0
-        self.scene.setSceneRect(0, 0, first_page_width * 2, total_height)  # *2 for higher resolution
+        self.scene.setSceneRect(0, 0, first_page_width, total_height)
 
         # Render visible pages
         self.render_visible_pages()
