@@ -13,6 +13,9 @@ A simple PDF viewer with a continuous view without margins.
 - Open PDF files:
   - Via command-line arguments
   - Through the file dialog (Ctrl+O)
+- Page navigation:
+  - The current page and total pages are displayed in the status bar
+  - Jump to the specific page with Ctrl+G
 - Starts maximized by default
 
 ## Requirements
@@ -51,6 +54,7 @@ python main.py [path/to/file.pdf]
 - **Ctrl+O**: Open a PDF file
 - **f**: Toggle fullscreen mode
 - **z**: Cycle through zoom modes (100%, fit width, fit page)
+- **Ctrl+G**: Go to specific page
 - **Ctrl+mouse wheel**: Zoom in/out
 
 ## Development

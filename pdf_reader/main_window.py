@@ -7,7 +7,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QFileDialog
+from PySide6.QtWidgets import QInputDialog
 from PySide6.QtWidgets import QMainWindow
+from PySide6.QtWidgets import QStatusBar
 from PySide6.QtWidgets import QVBoxLayout
 from PySide6.QtWidgets import QWidget
 
@@ -32,6 +34,15 @@ class MainWindow(QMainWindow):
         # Create PDF viewer widget
         self.pdf_viewer = PDFViewer()
         self.layout.addWidget(self.pdf_viewer)
+
+        # Set up the status bar to display page information
+        self.status_bar = QStatusBar()
+        self.setStatusBar(self.status_bar)
+        self.page_info = "No document loaded"
+        self.status_bar.showMessage(self.page_info)
+
+        # Connect to page_changed signal from PDF viewer
+        self.pdf_viewer.page_changed.connect(self.update_page_info)
 
         # Set up actions
         self.setup_actions()
@@ -65,6 +76,12 @@ class MainWindow(QMainWindow):
         self.fullscreen_action.setCheckable(True)
         self.fullscreen_action.triggered.connect(self.toggle_fullscreen)
         view_menu.addAction(self.fullscreen_action)
+
+        # Go to page action
+        go_to_page_action = QAction("&Go to Page...", self)
+        go_to_page_action.setShortcut(QKeySequence("Ctrl+G"))
+        go_to_page_action.triggered.connect(self.go_to_page)
+        view_menu.addAction(go_to_page_action)
 
         # "Zoom" submenu
         zoom_menu = view_menu.addMenu("&Zoom")
@@ -117,6 +134,32 @@ class MainWindow(QMainWindow):
 
         if file_path:
             self.open_pdf(Path(file_path))
+
+    def update_page_info(self, current_page, total_pages):
+        """Update the status bar with current page information."""
+        self.page_info = f"Page {current_page} of {total_pages}"
+        self.status_bar.showMessage(self.page_info)
+
+    def go_to_page(self):
+        """Open a dialog to jump to a specific page."""
+        if not self.pdf_viewer.document:
+            return
+
+        current_page = self.pdf_viewer.current_page + 1  # Convert to 1-based for display
+        total_pages = self.pdf_viewer.total_pages
+
+        page_num, ok = QInputDialog.getInt(
+            self,
+            "Go to Page",
+            f"Enter page number (1-{total_pages}):",
+            current_page,  # Default value
+            1,  # Minimum value
+            total_pages,  # Maximum value
+            1,  # Step
+        )
+
+        if ok:
+            self.pdf_viewer.jump_to_page(page_num)
 
     def open_pdf(self, file_path):
         """Open a PDF file."""

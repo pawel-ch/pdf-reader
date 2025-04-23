@@ -316,6 +316,9 @@ class PDFViewer(QGraphicsView):
         # Render visible pages after scrolling
         self.render_visible_pages()
 
+        # Update current page based on scroll position
+        self.update_current_page()
+
     def resizeEvent(self, event):  # noqa: N802
         """Handle resize events to maintain zoom mode."""
         super().resizeEvent(event)
@@ -326,3 +329,65 @@ class PDFViewer(QGraphicsView):
         else:
             # Just render visible pages after resize
             self.render_visible_pages()
+
+        # Update current page based on new viewport
+        self.update_current_page()
+
+    def update_current_page(self):
+        """Update the current page based on scroll position."""
+        if not self.document or not self.page_positions:
+            return
+
+        # Get current scroll position
+        scroll_pos = self.verticalScrollBar().value() / self.zoom_factor
+
+        # Find the page that corresponds to the current scroll position
+        current_page_index = 0
+        for i in range(self.total_pages):
+            page_top = self.page_positions[i]
+
+            # If this is the last page or the scroll position is before the next page
+            if i == self.total_pages - 1 or scroll_pos < self.page_positions[i + 1]:
+                # If scroll position is past the top of this page, consider it the current page
+                if scroll_pos >= page_top:
+                    current_page_index = i
+                break
+
+            # If scroll position is past this page, continue to the next page
+            if scroll_pos >= self.page_positions[i + 1]:
+                continue
+
+            current_page_index = i
+            break
+
+        # Update current page if it has changed
+        if current_page_index != self.current_page:
+            self.current_page = current_page_index
+            # Emit signal with updated page information (convert to 1-based for display)
+            self.page_changed.emit(self.current_page + 1, self.total_pages)
+
+    def jump_to_page(self, page_num):
+        """Jump to the specified page number."""
+        if not self.document or page_num < 1 or page_num > self.total_pages:
+            return False
+
+        # Convert from 1-based page number (user-facing) to 0-based index
+        page_index = page_num - 1
+
+        # Ensure the target page is rendered
+        if page_index not in self.rendered_pages:
+            self.render_page(page_index)
+
+        # Calculate the position of the page in the scene
+        page_pos = self.page_positions[page_index]
+
+        # Scroll to the page
+        self.verticalScrollBar().setValue(page_pos * self.zoom_factor)
+
+        # Update current page
+        self.current_page = page_index
+
+        # Emit signal with updated page information
+        self.page_changed.emit(page_num, self.total_pages)
+
+        return True
