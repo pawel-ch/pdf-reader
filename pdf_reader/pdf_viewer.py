@@ -53,6 +53,12 @@ class PDFViewer(QGraphicsView):
         self.page_pixmaps = []
         self.page_items = []
 
+        # Lazy loading
+        self.page_positions = []  # Y-position of each page
+        self.page_sizes = []  # Size of each page
+        self.rendered_pages = set()  # Set of page numbers that have been rendered
+        self.buffer_size = 2  # Number of pages to buffer above and below visible area
+
         # View settings
         self.setRenderHint(QPainter.Antialiasing)
         self.setRenderHint(QPainter.SmoothPixmapTransform)
@@ -98,55 +104,126 @@ class PDFViewer(QGraphicsView):
             return True
 
     def render_pages(self):
-        """Render all pages of the PDF document."""
+        """Calculate page positions and set up scene for lazy loading."""
         if not self.document:
             return
 
         # Clear existing items
         self.scene.clear()
-        self.page_pixmaps = []
-        self.page_items = []
+        self.page_pixmaps = [None] * self.total_pages
+        self.page_items = [None] * self.total_pages
+        self.rendered_pages.clear()
+
+        # Reset page positions and sizes
+        self.page_positions = []
+        self.page_sizes = []
 
         # Calculate total height for continuous view
         total_height = 0
-        page_positions = []
 
-        # First pass: calculate positions
+        # Calculate positions and sizes for all pages
         for page_num in range(self.total_pages):
             page = self.document.load_page(page_num)
-            page_positions.append(total_height)
-            total_height += page.rect.height
+            self.page_positions.append(total_height)
+
+            # Store page size
+            page_width = page.rect.width
+            page_height = page.rect.height
+            self.page_sizes.append((page_width, page_height))
+
+            total_height += page_height
 
             # Add a small gap between pages (optional)
             if page_num < self.total_pages - 1:
                 total_height += 10
 
-        # Second pass: render pages
-        for page_num in range(self.total_pages):
-            page = self.document.load_page(page_num)
-
-            # Render page to pixmap
-            pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))  # Higher resolution
-
-            # Convert to QImage and then to QPixmap
-            img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format_RGB888)
-            pixmap = QPixmap.fromImage(img)
-
-            # Create pixmap item and add to scene
-            pixmap_item = QGraphicsPixmapItem(pixmap)
-            pixmap_item.setPos(0, page_positions[page_num])
-
-            # Add to scene and store references
-            self.scene.addItem(pixmap_item)
-            self.page_pixmaps.append(pixmap)
-            self.page_items.append(pixmap_item)
-
         # Set scene rect to contain all pages
-        self.scene.setSceneRect(0, 0, self.page_pixmaps[0].width(), total_height)
+        # Use the width of the first page as reference
+        first_page_width = self.page_sizes[0][0] if self.page_sizes else 0
+        self.scene.setSceneRect(0, 0, first_page_width * 2, total_height)  # *2 for higher resolution
+
+        # Render visible pages
+        self.render_visible_pages()
+
+    def render_visible_pages(self):
+        """Render only the pages that are currently visible in the viewport."""
+        if not self.document:
+            return
+
+        # Get the current visible area in scene coordinates
+        visible_rect = self.mapToScene(self.viewport().rect()).boundingRect()
+
+        # Determine which pages are visible or within buffer
+        visible_pages = set()
+        for page_num in range(self.total_pages):
+            page_top = self.page_positions[page_num]
+            page_height = self.page_sizes[page_num][1]
+            page_bottom = page_top + page_height
+
+            # Check if page is visible or within buffer range
+            if (
+                page_bottom >= visible_rect.top() - self.buffer_size * page_height
+                and page_top <= visible_rect.bottom() + self.buffer_size * page_height
+            ):
+                visible_pages.add(page_num)
+
+        # Render pages that are visible but not yet rendered
+        for page_num in visible_pages:
+            if page_num not in self.rendered_pages:
+                self.render_page(page_num)
+
+        # Optionally, unload pages that are far from visible area to save memory
+        pages_to_unload = self.rendered_pages - visible_pages
+        for page_num in pages_to_unload:
+            self.unload_page(page_num)
+
+    def render_page(self, page_num):
+        """Render a single page and add it to the scene."""
+        if page_num in self.rendered_pages or page_num >= self.total_pages:
+            return
+
+        # Load and render the page
+        page = self.document.load_page(page_num)
+        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))  # Higher resolution
+
+        # Convert to QImage and then to QPixmap
+        img = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format_RGB888)
+        pixmap = QPixmap.fromImage(img)
+
+        # Create pixmap item and add to scene
+        pixmap_item = QGraphicsPixmapItem(pixmap)
+        pixmap_item.setPos(0, self.page_positions[page_num])
+
+        # Add to scene and store references
+        self.scene.addItem(pixmap_item)
+        self.page_pixmaps[page_num] = pixmap
+        self.page_items[page_num] = pixmap_item
+
+        # Mark as rendered
+        self.rendered_pages.add(page_num)
+
+    def unload_page(self, page_num):
+        """Unload a page to free memory."""
+        if page_num not in self.rendered_pages:
+            return
+
+        # Remove from scene and clear references
+        if self.page_items[page_num]:
+            self.scene.removeItem(self.page_items[page_num])
+            self.page_items[page_num] = None
+            self.page_pixmaps[page_num] = None
+            self.rendered_pages.remove(page_num)
 
     def apply_zoom_mode(self):
         """Apply the current zoom mode."""
-        if not self.document or not self.page_pixmaps:
+        if not self.document:
+            return
+
+        # Ensure first page is rendered for zoom calculations
+        if 0 not in self.rendered_pages:
+            self.render_page(0)
+
+        if not self.page_pixmaps[0]:
             return
 
         if self.zoom_mode == ZoomMode.ACTUAL_SIZE:
@@ -176,6 +253,9 @@ class PDFViewer(QGraphicsView):
 
             self.resetTransform()
             self.scale(self.zoom_factor, self.zoom_factor)
+
+        # After changing zoom, render visible pages again
+        self.render_visible_pages()
 
     def toggle_zoom_mode(self):
         """Toggle between zoom modes."""
@@ -230,6 +310,13 @@ class PDFViewer(QGraphicsView):
             # Normal scrolling behavior
             super().wheelEvent(event)
 
+    def scrollContentsBy(self, dx, dy):  # noqa: N802
+        """Handle scrolling events to load pages as needed."""
+        super().scrollContentsBy(dx, dy)
+
+        # Render visible pages after scrolling
+        self.render_visible_pages()
+
     def resizeEvent(self, event):  # noqa: N802
         """Handle resize events to maintain zoom mode."""
         super().resizeEvent(event)
@@ -237,3 +324,6 @@ class PDFViewer(QGraphicsView):
         # Reapply zoom mode if fit width or fit page is active
         if self.zoom_mode in [ZoomMode.FIT_WIDTH, ZoomMode.FIT_PAGE]:
             self.apply_zoom_mode()
+        else:
+            # Just render visible pages after resize
+            self.render_visible_pages()

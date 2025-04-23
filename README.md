@@ -5,6 +5,7 @@ A simple PDF viewer with a continuous view without margins.
 ## Features
 
 - Continuous view of PDF pages without margins
+- Optimized performance with lazy page loading (only visible pages are rendered)
 - Fullscreen mode toggle with the "f" keyboard shortcut
 - Zoom controls:
   - Zoom in/out with Ctrl+mouse wheel
