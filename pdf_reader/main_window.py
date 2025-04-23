@@ -122,7 +122,11 @@ class MainWindow(QMainWindow):
         if self.isFullScreen():
             self.showMaximized()
             self.fullscreen_action.setChecked(False)
+            self.menuBar().show()
+            self.status_bar.show()
         else:
+            self.menuBar().hide()
+            self.status_bar.hide()
             self.showFullScreen()
             self.fullscreen_action.setChecked(True)
 
