@@ -106,13 +106,13 @@ class MainWindow(QMainWindow):
     def keyPressEvent(self, event):  # noqa: N802
         """Handle key press events."""
         # Toggle fullscreen with 'f' key
-        if event.key() == Qt.Key_F:
+        if event.key() == Qt.Key.Key_F:
             self.toggle_fullscreen()
         # Toggle zoom mode with 'z' key
-        elif event.key() == Qt.Key_Z:
+        elif event.key() == Qt.Key.Key_Z:
             self.pdf_viewer.toggle_zoom_mode()
         # Exit application with 'q' key
-        elif event.key() == Qt.Key_Q:
+        elif event.key() in [Qt.Key.Key_Q, Qt.Key.Key_Escape]:
             self.close()
         else:
             super().keyPressEvent(event)

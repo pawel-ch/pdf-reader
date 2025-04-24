@@ -56,7 +56,7 @@ python main.py [path/to/file.pdf]
 - **z**: Cycle through zoom modes (100%, fit width, fit page)
 - **Ctrl+G**: Go to specific page
 - **Ctrl+mouse wheel**: Zoom in/out
-- **q**: Exit the application
+- **q** or **Esc**: Exit the application
 
 ## Development
 
