@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QStatusBar
 from PySide6.QtWidgets import QVBoxLayout
 from PySide6.QtWidgets import QWidget
 
+from pdf_reader.pdf_position_cache import PDFPositionCache
 from pdf_reader.pdf_viewer import PDFViewer
 
 
@@ -46,6 +47,9 @@ class MainWindow(QMainWindow):
 
         # Set up actions
         self.setup_actions()
+
+        # Initialize position cache
+        self.position_cache = PDFPositionCache()
 
         # Current file path
         self.current_file = None
@@ -173,6 +177,35 @@ class MainWindow(QMainWindow):
         if file_path.exists() and file_path.suffix.lower() == ".pdf":
             self.current_file = file_path
             self.setWindowTitle(f"PDF Reader - {file_path.name}")
-            self.pdf_viewer.load_pdf(file_path)
-            return True
+            success = self.pdf_viewer.load_pdf(file_path)
+
+            if success:
+                # Restore last position if available
+                saved_position = self.position_cache.get_position(file_path)
+                if saved_position:
+                    # Jump to the saved page (convert from 0-based to 1-based for jump_to_page)
+                    self.pdf_viewer.jump_to_page(saved_position["page"] + 1)
+
+                    # Set the scroll position
+                    scroll_pos = saved_position["scroll"]
+                    self.pdf_viewer.verticalScrollBar().setValue(scroll_pos * self.pdf_viewer.zoom_factor)
+
+            return success
         return False
+
+    def closeEvent(self, event):
+        """Handle the window close event."""
+        # Save current position if a file is open
+        if self.current_file and self.pdf_viewer.document:
+            # Get the current scroll position
+            scroll_pos = self.pdf_viewer.verticalScrollBar().value() / self.pdf_viewer.zoom_factor
+
+            # Save the position (using 0-based page number internally)
+            self.position_cache.save_position(
+                self.current_file,
+                self.pdf_viewer.current_page,
+                scroll_pos
+            )
+
+        # Accept the event to close the window
+        event.accept()
