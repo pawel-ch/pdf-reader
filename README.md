@@ -56,6 +56,8 @@ python main.py [path/to/file.pdf]
 - **z**: Cycle through zoom modes (100%, fit width, fit page)
 - **Ctrl+G**: Go to specific page
 - **Ctrl+mouse wheel**: Zoom in/out
+- **+**: Zoom in by 10% increments (rounds to the nearest multiple of 10%)
+- **-**: Zoom out by 10% increments (rounds to the nearest multiple of 10%)
 - **q** or **Esc**: Exit the application
 
 ## Development

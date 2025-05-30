@@ -293,6 +293,55 @@ class PDFViewer(QGraphicsView):
             # Emit signal with updated zoom factor
             self.zoom_changed.emit(self.zoom_factor)
 
+    def zoom_in_by_10_percent(self):
+        """Zoom in by 10% increments, rounding to the nearest of 10% if needed."""
+        if self.zoom_factor < self.max_zoom:
+            self.zoom_mode = ZoomMode.ACTUAL_SIZE  # Switch to actual size mode
+
+            # Calculate the current zoom percentage and round up to the next 10%
+            current_percent = self.zoom_factor * 100
+            # Use ceiling division to always round up to the next multiple of 10%
+            next_multiple = (int(current_percent / 10) + (1 if current_percent % 10 > 0 else 0)) * 10
+
+            # If we're already at a multiple of 10%, go to the next one
+            if abs(current_percent - next_multiple) < 0.1:
+                next_multiple += 10
+
+            # Set the new zoom factor
+            self.zoom_factor = next_multiple / 100
+
+            # Ensure we don't exceed max zoom
+            self.zoom_factor = min(self.zoom_factor, self.max_zoom)
+
+            self.resetTransform()
+            self.scale(self.zoom_factor, self.zoom_factor)
+            # Emit signal with the updated zoom factor
+            self.zoom_changed.emit(self.zoom_factor)
+
+    def zoom_out_by_10_percent(self):
+        """Zoom out by 10% increments, rounding to the nearest of 10% if needed."""
+        if self.zoom_factor > self.min_zoom:
+            self.zoom_mode = ZoomMode.ACTUAL_SIZE  # Switch to actual size mode
+
+            # Calculate current zoom percentage and round to nearest 10%
+            current_percent = self.zoom_factor * 100
+            next_multiple = round(current_percent / 10) * 10
+
+            # If we're already at a multiple of 10%, go to the previous one
+            if abs(current_percent - next_multiple) < 0.1:
+                next_multiple -= 10
+
+            # Set the new zoom factor
+            self.zoom_factor = next_multiple / 100
+
+            # Ensure we don't go below min zoom
+            self.zoom_factor = max(self.zoom_factor, self.min_zoom)
+
+            self.resetTransform()
+            self.scale(self.zoom_factor, self.zoom_factor)
+            # Emit signal with the updated zoom factor
+            self.zoom_changed.emit(self.zoom_factor)
+
     def zoom_reset(self):
         """Reset zoom to 100%."""
         self.zoom_mode = ZoomMode.ACTUAL_SIZE

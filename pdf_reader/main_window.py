@@ -120,6 +120,12 @@ class MainWindow(QMainWindow):
         # Exit application with 'q' key
         elif event.key() in [Qt.Key.Key_Q, Qt.Key.Key_Escape]:
             self.close()
+        # Zoom in by 10% with '+' key
+        elif event.key() == Qt.Key.Key_Plus:
+            self.pdf_viewer.zoom_in_by_10_percent()
+        # Zoom out by 10% with '-' key
+        elif event.key() == Qt.Key.Key_Minus:
+            self.pdf_viewer.zoom_out_by_10_percent()
         else:
             super().keyPressEvent(event)
 
