@@ -425,13 +425,10 @@ class PDFViewer(QGraphicsView):
             # Emit signal with updated page information (convert to 1-based for display)
             self.page_changed.emit(self.current_page + 1, self.total_pages)
 
-    def jump_to_page(self, page_num):
+    def jump_to_page(self, page_index):
         """Jump to the specified page number."""
-        if not self.document or page_num < 1 or page_num > self.total_pages:
+        if not self.document or page_index < 0 or page_index > self.total_pages - 1:
             return False
-
-        # Convert from 1-based page number (user-facing) to 0-based index
-        page_index = page_num - 1
 
         # Ensure the target page is rendered
         if page_index not in self.rendered_pages:
@@ -447,6 +444,33 @@ class PDFViewer(QGraphicsView):
         self.current_page = page_index
 
         # Emit signal with updated page information
-        self.page_changed.emit(page_num, self.total_pages)
+        self.page_changed.emit(page_index, self.total_pages)
 
         return True
+
+    def is_horizontal_scrollbar_visible(self):
+        """Check if the horizontal scrollbar is visible."""
+        scrollbar = self.horizontalScrollBar()
+        return scrollbar.isVisible() and scrollbar.maximum() > 0
+
+    def get_fit_width_zoom_factor(self):
+        """Calculate the zoom factor that would be used in 'fit width' mode."""
+        if not self.document or not self.page_pixmaps[0]:
+            return 1.0
+
+        viewport_width = self.viewport().width()
+        page_width = self.page_pixmaps[0].width()
+        return viewport_width / page_width
+
+    def is_zoom_larger_than_fit_width(self):
+        """Check if the current zoom factor is larger than what would be used in 'fit width' mode."""
+        fit_width_factor = self.get_fit_width_zoom_factor()
+        return self.zoom_factor > fit_width_factor
+
+    def next_page(self):
+        """Go to the next page."""
+        self.jump_to_page(self.current_page + 1)
+
+    def previous_page(self):
+        """Go to the previous page."""
+        self.jump_to_page(self.current_page - 1)

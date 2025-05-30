@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent
 from PySide6.QtGui import QAction
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QFileDialog
@@ -46,6 +47,9 @@ class MainWindow(QMainWindow):
         # Connect to signals from PDF viewer
         self.pdf_viewer.page_changed.connect(self.update_page_info)
         self.pdf_viewer.zoom_changed.connect(self.update_zoom_info)
+
+        # Install event filter to handle key events in PDF viewer
+        self.pdf_viewer.installEventFilter(self)
 
         # Set up actions
         self.setup_actions()
@@ -126,8 +130,28 @@ class MainWindow(QMainWindow):
         # Zoom out by 10% with '-' key
         elif event.key() == Qt.Key.Key_Minus:
             self.pdf_viewer.zoom_out_by_10_percent()
+        # Note: Left/Right keys are handled by the eventFilter
         else:
             super().keyPressEvent(event)
+
+    def eventFilter(self, obj, event):
+        """Filter events for the PDF viewer to handle key presses."""
+        if obj is self.pdf_viewer and event.type() == QEvent.KeyPress:
+            if event.key() == Qt.Key.Key_Left:
+                # If the zoom factor is NOT larger than "fit to width", go to the previous page
+                if not self.pdf_viewer.is_horizontal_scrollbar_visible():
+                    self.pdf_viewer.previous_page()
+                    return True  # Event handled
+                # Otherwise, let QGraphicsView handle it (scroll left)
+            elif event.key() == Qt.Key.Key_Right:
+                # If the zoom factor is NOT larger than "fit to width", go to the next page
+                if not self.pdf_viewer.is_horizontal_scrollbar_visible():
+                    self.pdf_viewer.next_page()
+                    return True  # Event handled
+                # Otherwise, let QGraphicsView handle it (scroll right)
+
+        # For all other events, let the default handler take care of it
+        return super().eventFilter(obj, event)
 
     def toggle_fullscreen(self):
         """Toggle fullscreen mode."""
@@ -192,7 +216,7 @@ class MainWindow(QMainWindow):
         )
 
         if ok:
-            self.pdf_viewer.jump_to_page(page_num)
+            self.pdf_viewer.jump_to_page(page_num-1)
 
     def open_pdf(self, file_path):
         """Open a PDF file."""
