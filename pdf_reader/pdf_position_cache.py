@@ -25,9 +25,9 @@ class PDFPositionCache:
         """Load the cache from disk."""
         if self.cache_file.exists():
             try:
-                with open(self.cache_file, "r") as f:
+                with open(self.cache_file) as f:
                     return json.load(f)
-            except (json.JSONDecodeError, IOError):
+            except (json.JSONDecodeError, OSError):
                 # Return empty dict if the cache file is corrupted
                 return {}
         return {}
@@ -70,7 +70,7 @@ class PDFPositionCache:
             "page": page_num,
             "scroll": scroll_pos,
             "filename": file_path.name,  # Store filename for reference
-            "path": str(file_path)  # Store path for reference
+            "path": str(file_path),  # Store path for reference
         }
         self._save_cache()
 

@@ -28,6 +28,7 @@ class PDFViewer(QGraphicsView):
 
     # Signals
     page_changed = Signal(int, int)  # Current page, total pages
+    zoom_changed = Signal(float)  # Current zoom factor
 
     def __init__(self):
         """Initialize the PDF viewer widget and set up the graphics scene."""
@@ -256,6 +257,9 @@ class PDFViewer(QGraphicsView):
         # After changing zoom, render visible pages again
         self.render_visible_pages()
 
+        # Emit signal with updated zoom factor
+        self.zoom_changed.emit(self.zoom_factor)
+
     def toggle_zoom_mode(self):
         """Toggle between zoom modes."""
         # Cycle through zoom modes
@@ -276,6 +280,8 @@ class PDFViewer(QGraphicsView):
             self.zoom_factor += self.zoom_step
             self.resetTransform()
             self.scale(self.zoom_factor, self.zoom_factor)
+            # Emit signal with updated zoom factor
+            self.zoom_changed.emit(self.zoom_factor)
 
     def zoom_out(self):
         """Zoom out by one step."""
@@ -284,6 +290,8 @@ class PDFViewer(QGraphicsView):
             self.zoom_factor -= self.zoom_step
             self.resetTransform()
             self.scale(self.zoom_factor, self.zoom_factor)
+            # Emit signal with updated zoom factor
+            self.zoom_changed.emit(self.zoom_factor)
 
     def zoom_reset(self):
         """Reset zoom to 100%."""
@@ -291,6 +299,8 @@ class PDFViewer(QGraphicsView):
         self.zoom_factor = 1.0
         self.resetTransform()
         self.scale(self.zoom_factor, self.zoom_factor)
+        # Emit signal with updated zoom factor
+        self.zoom_changed.emit(self.zoom_factor)
 
     def wheelEvent(self, event: QWheelEvent):  # noqa: N802
         """Handle mouse wheel events for zooming."""

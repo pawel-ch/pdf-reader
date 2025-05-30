@@ -40,10 +40,12 @@ class MainWindow(QMainWindow):
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
         self.page_info = "No document loaded"
+        self.zoom_info = ""
         self.status_bar.showMessage(self.page_info)
 
-        # Connect to page_changed signal from PDF viewer
+        # Connect to signals from PDF viewer
         self.pdf_viewer.page_changed.connect(self.update_page_info)
+        self.pdf_viewer.zoom_changed.connect(self.update_zoom_info)
 
         # Set up actions
         self.setup_actions()
@@ -149,7 +151,21 @@ class MainWindow(QMainWindow):
     def update_page_info(self, current_page, total_pages):
         """Update the status bar with current page information."""
         self.page_info = f"Page {current_page} of {total_pages}"
-        self.status_bar.showMessage(self.page_info)
+        self.update_status_bar()
+
+    def update_zoom_info(self, zoom_factor):
+        """Update the status bar with current zoom information."""
+        zoom_percentage = int(zoom_factor * 100)
+        self.zoom_info = f"Zoom: {zoom_percentage}%"
+        self.update_status_bar()
+
+    def update_status_bar(self):
+        """Update the status bar with combined page and zoom information."""
+        if self.zoom_info:
+            status_message = f"{self.page_info} | {self.zoom_info}"
+        else:
+            status_message = self.page_info
+        self.status_bar.showMessage(status_message)
 
     def go_to_page(self):
         """Open a dialog to jump to a specific page."""
@@ -180,6 +196,9 @@ class MainWindow(QMainWindow):
             success = self.pdf_viewer.load_pdf(file_path)
 
             if success:
+                # Initialize zoom info in status bar
+                self.update_zoom_info(self.pdf_viewer.zoom_factor)
+
                 # Restore last position if available
                 saved_position = self.position_cache.get_position(file_path)
                 if saved_position:
@@ -193,7 +212,7 @@ class MainWindow(QMainWindow):
             return success
         return False
 
-    def closeEvent(self, event):
+    def closeEvent(self, event):  # noqa: N802
         """Handle the window close event."""
         # Save current position if a file is open
         if self.current_file and self.pdf_viewer.document:
@@ -201,11 +220,7 @@ class MainWindow(QMainWindow):
             scroll_pos = self.pdf_viewer.verticalScrollBar().value() / self.pdf_viewer.zoom_factor
 
             # Save the position (using 0-based page number internally)
-            self.position_cache.save_position(
-                self.current_file,
-                self.pdf_viewer.current_page,
-                scroll_pos
-            )
+            self.position_cache.save_position(self.current_file, self.pdf_viewer.current_page, scroll_pos)
 
         # Accept the event to close the window
         event.accept()
