@@ -131,6 +131,17 @@ class MainWindow(QMainWindow):
         # Zoom out by 10% with '-' key
         elif event.key() == Qt.Key.Key_Minus:
             self.pdf_viewer.zoom_out_by_10_percent()
+        # Jump to the first page with the Home key
+        elif event.key() == Qt.Key.Key_Home:
+            if self.pdf_viewer.document:
+                self.pdf_viewer.jump_to_page(0)
+        # Jump to the last page with the End key
+        elif event.key() == Qt.Key.Key_End:
+            if self.pdf_viewer.document:
+                self.pdf_viewer.jump_to_page(self.pdf_viewer.total_pages - 1)
+        # Set zoom to 100% with the '=' key
+        elif event.key() == Qt.Key.Key_Equal:
+            self.pdf_viewer.zoom_reset()
         # Note: Left/Right keys are handled by the eventFilter
         else:
             super().keyPressEvent(event)
@@ -181,7 +192,7 @@ class MainWindow(QMainWindow):
 
     def update_page_info(self, current_page, total_pages):
         """Update the status bar with current page information."""
-        self.page_info = f"Page {current_page} of {total_pages}"
+        self.page_info = f"Page {current_page + 1} of {total_pages}"
         self.update_status_bar()
 
     def update_zoom_info(self, zoom_factor):

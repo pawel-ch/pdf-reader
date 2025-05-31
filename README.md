@@ -58,6 +58,9 @@ python main.py [path/to/file.pdf]
 - **Ctrl+mouse wheel**: Zoom in/out
 - **+**: Zoom in by 10% increments (rounds to the nearest multiple of 10%)
 - **-**: Zoom out by 10% increments (rounds to the nearest multiple of 10%)
+- **=**: Set zoom to 100%
+- **Home**: Jump to the first page
+- **End**: Jump to the last page
 - **Left/Right arrow keys**: 
   - Navigate to the previous/next page when the zoom factor is not larger than "fit to width"
   - Scroll left/right when the zoom factor is larger than "fit to width"
