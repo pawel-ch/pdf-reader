@@ -98,18 +98,19 @@ class MainWindow(QMainWindow):
 
         # "Zoom in" action
         zoom_in_action = QAction("Zoom &In", self)
-        zoom_in_action.setShortcut(QKeySequence.ZoomIn)
+        zoom_in_action.setShortcut(QKeySequence("+"))
         zoom_in_action.triggered.connect(self.pdf_viewer.zoom_in)
         zoom_menu.addAction(zoom_in_action)
 
         # Zoom out action
         zoom_out_action = QAction("Zoom &Out", self)
-        zoom_out_action.setShortcut(QKeySequence.ZoomOut)
+        zoom_out_action.setShortcut(QKeySequence("-"))
         zoom_out_action.triggered.connect(self.pdf_viewer.zoom_out)
         zoom_menu.addAction(zoom_out_action)
 
         # Zoom reset action
         zoom_reset_action = QAction("&Reset Zoom", self)
+        zoom_reset_action.setShortcut(QKeySequence("="))
         zoom_reset_action.triggered.connect(self.pdf_viewer.zoom_reset)
         zoom_menu.addAction(zoom_reset_action)
 
