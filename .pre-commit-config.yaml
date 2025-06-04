@@ -28,3 +28,8 @@ repos:
     rev: v3.19.1
     hooks:
       - id: pyupgrade
+
+  - repo: https://github.com/albertas/deadcode
+    rev: 2.4.1
+    hooks:
+      - id: deadcode
