@@ -61,7 +61,7 @@ python main.py [path/to/file.pdf]
 - **=**: Set zoom to 100%
 - **Home**: Jump to the first page
 - **End**: Jump to the last page
-- **Left/Right arrow keys**: 
+- **Left/Right arrow keys**:
   - Navigate to the previous/next page when the zoom factor is not larger than "fit to width"
   - Scroll left/right when the zoom factor is larger than "fit to width"
 - **q** or **Esc**: Exit the application

@@ -3,8 +3,8 @@
 import os
 from pathlib import Path
 
-from PySide6.QtCore import Qt
 from PySide6.QtCore import QEvent
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QFileDialog
@@ -146,7 +146,7 @@ class MainWindow(QMainWindow):
         else:
             super().keyPressEvent(event)
 
-    def eventFilter(self, obj, event):
+    def eventFilter(self, obj, event):  # noqa: N802
         """Filter events for the PDF viewer to handle key presses."""
         if obj is self.pdf_viewer and event.type() == QEvent.KeyPress:
             if event.key() == Qt.Key.Key_Left:
@@ -228,7 +228,7 @@ class MainWindow(QMainWindow):
         )
 
         if ok:
-            self.pdf_viewer.jump_to_page(page_num-1)
+            self.pdf_viewer.jump_to_page(page_num - 1)
 
     def open_pdf(self, file_path):
         """Open a PDF file."""
