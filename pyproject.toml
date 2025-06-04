@@ -10,6 +10,9 @@ dependencies = [
 ]
 
 
+[tool.deadcode]
+exclude = [".venv"]
+
 [tool.ruff]
 line-length = 150
 indent-width = 4
@@ -75,3 +78,8 @@ max-complexity = 10
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[dependency-groups]
+dev = [
+    "deadcode>=2.4.1",
+]
