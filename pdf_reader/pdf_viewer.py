@@ -453,20 +453,6 @@ class PDFViewer(QGraphicsView):
         scrollbar = self.horizontalScrollBar()
         return scrollbar.isVisible() and scrollbar.maximum() > 0
 
-    def get_fit_width_zoom_factor(self):
-        """Calculate the zoom factor that would be used in 'fit width' mode."""
-        if not self.document or not self.page_pixmaps[0]:
-            return 1.0
-
-        viewport_width = self.viewport().width()
-        page_width = self.page_pixmaps[0].width()
-        return viewport_width / page_width
-
-    def is_zoom_larger_than_fit_width(self):
-        """Check if the current zoom factor is larger than what would be used in 'fit width' mode."""
-        fit_width_factor = self.get_fit_width_zoom_factor()
-        return self.zoom_factor > fit_width_factor
-
     def next_page(self):
         """Go to the next page."""
         self.jump_to_page(self.current_page + 1)
