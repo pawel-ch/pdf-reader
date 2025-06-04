@@ -254,7 +254,7 @@ class MainWindow(QMainWindow):
             return success
         return False
 
-    def closeEvent(self, event):  # noqa: N802
+    def closeEvent(self, event):  # noqa: N802, DC04
         """Handle the window close event."""
         # Save current position if a file is open
         if self.current_file and self.pdf_viewer.document:
