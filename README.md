@@ -2,6 +2,11 @@
 
 A simple PDF viewer with a continuous view without margins.
 
+## Installation
+
+TODO: ~/.local/bin/pdf-viewer
+TODO: ~/.local/share/applications/info.pawelch.PdfViewer
+
 ## Features
 
 - Continuous view of PDF pages without margins
